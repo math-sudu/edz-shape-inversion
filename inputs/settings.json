@@ -1,0 +1,58 @@
+{
+  "physics": {
+    "base_network": {
+      "width": 48,
+      "depth": 3,
+      "harmonics": 8
+    },
+    "response_network": {
+      "width": 48,
+      "depth": 3,
+      "harmonics": 8
+    },
+    "coordinate_bounds": [
+      0.02,
+      0.02,
+      0.02,
+      0.02,
+      0.02,
+      0.02,
+      0.008
+    ],
+    "nu": 0.255,
+    "K0": 0.935,
+    "reader_amplitude": 0.025,
+    "physics": {
+      "equilibrium_weight": 4.0,
+      "constitutive_weight": 4.0,
+      "wall_weight": 20.0
+    },
+    "response_seed": 20262910
+  },
+  "field_optimizer": {
+    "maxcor": 40,
+    "maxls": 25,
+    "ftol": 1e-13,
+    "gtol": 1e-10
+  },
+  "response_optimizer": {
+    "maxcor": 40,
+    "maxls": 25,
+    "ftol": 1e-13,
+    "gtol": 1e-10
+  },
+  "logging_iterations": 100,
+  "checkpoint_iterations": 1000,
+  "inputs": {
+    "baseline_4": "inputs/baseline_4.json",
+    "information_8": "inputs/information_8.json",
+    "uniform_8": "inputs/uniform_8.json"
+  },
+  "joint_optimizer": {
+    "maxcor": 40,
+    "maxls": 25,
+    "ftol": 1e-13,
+    "gtol": 1e-10
+  },
+  "joint_data_weight": 4.0
+}
