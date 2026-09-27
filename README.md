@@ -1,88 +1,60 @@
 # Shape-response PINN cavity inversion
 
-Code for **Shape-response physics-informed neural networks for equivalent-cavity
-inversion from sparse tunnel displacements**, by Pengcheng Zhu and Tielin Chen.
+Code for **Physics-informed reconstruction and identifiability of equivalent
+tunnel cavities from sparse displacements**, by Pengcheng Zhu and Tielin Chen.
 
-The method fits a mixed displacement/stress PINN at each trial geometry,
-solves seven differentiated physics problems for its shape response, and
-updates the shape with a bounded, amplitude-profiled least-squares objective.
-The package also provides optional joint inverse-PINN and paired-noise experiments.
+The implementation trains a mixed displacement/stress PINN and seven shape
+response networks, profiles out the unknown displacement amplitude, and
+reconstructs an equivalent tunnel cavity using fixed physical instruments.
 
-## Install and check
+## Installation
 
-Use Python 3.13 and run these commands from the repository root:
+Use Python 3.13 in a virtual environment, then install the dependencies:
 
 ```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate
-# Linux/macOS: source .venv/bin/activate
 python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements.txt
 python code/run.py check
 ```
 
-The check reloads the initial physical field and all seven response networks,
-compares the 12 readings and their Jacobian with the original saved arrays,
-checks amplitude-profile derivatives, and exercises the numerical optimizer.
-The implementation uses CPU float64 and four threads. SciPy 1.16.2 is pinned
-because the joint optimizer uses its restartable L-BFGS-B workspace.
+The checks exercise synthetic observation generation, field and response
+gradients, amplitude profiling and the numerical optimizer.
 
-## Run the manuscript experiment
+## Reproduction
 
-The manuscript reports noiseless recovery for the baseline, information and
-uniform layouts, with predictions at 24 common unused channels.
+Run these commands from the repository root:
 
 ```bash
-# Baseline four-channel inversion, followed by both eight-channel continuations.
-python code/run.py invert --out results/noiseless
+python code/run.py prepare --out results/preparation
+python code/run.py invert --prepared results/preparation --out results/noiseless
 ```
 
-Both eight-channel continuations start independently from the fitted baseline.
-All seven shape coordinates remain free; the reference amplitude and bounds
-come from the supplied settings. The commands retain the paper's physical
-losses, field/response optimizers and shape trust-region solve. Full inversions
-can take many CPU hours. Each output directory must be new and inside this
-repository. Results include fitted states, trajectories and endpoint boundary
-and unused-channel errors. Intermediate neural states are generated during a
-run; they are not distributed in this repository.
+Preparation generates the noiseless observations and collocation points, then
+trains the reference field and all seven shape responses from random
+initialization. Inversion fits the four-channel baseline and starts the
+information and uniform eight-channel continuations from that shared baseline.
 
-The initial checkpoint supplies the pretrained physical field and seven
-response networks at q = 0 as the shared initialization. This compact release
-starts from that checkpoint;
-pretraining history, paper artwork and the complete figure-reproduction archive
-are omitted. Final checkpoints and exact manuscript data are also supplied
-with the paper's supplementary data.
+The baseline information analysis reports boundary-normalized shape directions
+and sensitivities. Each endpoint includes boundary RMS error and displacement
+prediction RMS error at the same 24 unused channels.
 
-## Optional experiments
+Training uses CPU float64 with four threads and the physical objectives and
+optimizer settings in `inputs/settings.json`. Full preparation and inversion
+take many CPU hours. Outputs must use a new directory under `results/`.
 
-The code also supports a stored shared noise realization and joint training
-of the physical field and inverse parameters:
+## Repository contents
 
-```bash
-python code/run.py invert --noise --out results/paired-noise
-python code/run.py joint --baseline results/noiseless/baseline_4/endpoint.pt --out results/joint
-```
+- `code/run.py`: input generation, training, inversion and endpoint evaluation.
+- `code/edzshape/`: geometry, elasticity, neural fields, differentiated physics,
+  fixed observation operators and local shape information.
+- `code/run_pinn_inverse_e2.py`: the field/response/shape update procedure.
+- `code/run_pinn_response_f2*.py`: serialization and numerical optimization.
+- `inputs/geometry.json`: the reference cavity map.
+- `inputs/settings.json`: physical and numerical parameters, fixed instruments,
+  three layouts and the synthetic target.
 
-## Files
-
-- `code/edzshape/`: mixed-field PINN, geometry differentiation, fixed observation
-  operators, response equations, amplitude profiling, local information and
-  joint inverse-PINN implementation.
-- `code/run_pinn_inverse_e2.py`: the original `InversePath` implementation;
-  `run_pinn_response_f2_execution.py` contains its original physical optimizer.
-- `code/run.py`: portable loading, execution and endpoint evaluation.
-- `inputs/geometry.json`: reference Laurent map and section dimensions in metres.
-- `inputs/settings.json`: network, physics, coordinate bounds and optimizer settings.
-- `inputs/{baseline_4,information_8,uniform_8}.json`: exact fixed instruments,
-  selected observations in millimetres and covariance in square millimetres.
-- `inputs/initial_state.pt`, `collocation.npz`, `readers.json`: shared initial
-  neural state, physical collocation points and the 12-channel union ordering.
-- `inputs/layout_selection.json`: the 33 prior geometries, selection scales and
-  fixed layout definitions. Channel indices are zero-based in the 36-channel pool.
-- `inputs/paired_noise.json`: the shared noise draw used by `--noise`.
-- `inputs/reference_readings.json`: compact original arrays used by `check`.
-- `inputs/evaluation.json`: synthetic target and the 24 common unused channels;
-  these enter only the post-fit endpoint evaluation.
+Weights, sampled arrays, observations, trajectories and computed results are
+generated locally under `results/` and excluded from Git.
 
 Shape coordinates are ordered as Re(c1), Im(c2), Re(c3), Im(c1), Re(c2), Im(c3),
-log(R/R0), with physical increments equal to `coordinate_bounds * q`.
+log(R/R0), with physical increments given by `coordinate_bounds * q`.

@@ -3,3 +3,12 @@ __pycache__/
 .venv/
 .pytest_cache/
 results/
+*.pt
+*.pth
+*.npz
+*.npy
+*.pdf
+*.png
+*.svg
+*.zip
+*.log
