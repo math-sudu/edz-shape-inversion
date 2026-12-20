@@ -29,7 +29,7 @@ def physical_loss(field, geometry, q, interior, wall, cfg):
     return w['equilibrium_weight'] * eq + w['constitutive_weight'] * con + w['wall_weight'] * boundary
 
 def optimize_parameters(parameters, loss, options, callback):
-    from run_pinn_response_f2_execution import minimize_trajectory
+    from optimizer import minimize_trajectory
     parameters = list(parameters)
     offsets = np.cumsum([0] + [p.numel() for p in parameters])
 

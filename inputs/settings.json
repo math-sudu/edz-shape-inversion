@@ -53,7 +53,11 @@
   "evaluation_nodes": {
     "interior": 4096,
     "wall": 769,
-    "seed": 20270910
+    "seed": 20270910,
+    "physical_readers": 23,
+    "channels": 12,
+    "neighbourhood_points": 368,
+    "neighbourhood_radius_m": 0.01
   },
   "pool": {
     "points_xy_m": {
@@ -706,7 +710,11 @@
     ]
   },
   "noise": {
-    "borehole_reference_variance_fraction": 0.5
+    "borehole_reference_variance_fraction": 0.5,
+    "seed_entropy": [
+      20260919,
+      0
+    ]
   },
   "amplitude_bounds": [
     0.000436,

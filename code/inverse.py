@@ -6,12 +6,12 @@ import numpy as np
 import torch
 from edzshape.pinn import MixedField, tensor
 from edzshape.pinn_local_response import LocalResponse, forcing_arrays
-from edzshape.pinn_m3_observations import validate_data_only
+from edzshape.observations import validate_data_only
 from edzshape.pinn_profiled_inverse import amplitude_profile, bounded_least_squares, optimize_parameters, physical_loss
 from edzshape.pinn_response_field import response_readings, tangent_loss
 from edzshape.pinn_sensitivity import GeometryAtQ, fixed_readings
 from edzshape.pinn_shape_information import boundary_metric, spectrum
-from run_pinn_response_f2 import read, utc, write
+from io_utils import read, utc, write
 ROOT = Path(__file__).resolve().parents[1]
 NAMES = ['Re_dc1', 'Im_dc2', 'Re_dc3', 'Im_dc1', 'Re_dc2', 'Im_dc3', 'log_radius']
 
@@ -56,7 +56,7 @@ class InversePath:
 
     def stop_requested(self):
         if (self.out / 'STOP').exists():
-            raise InterruptedError('Author requested STOP.')
+            raise InterruptedError('Training interrupted.')
 
     def profile(self, values, jacobian=None):
         ix = self.indices
@@ -82,7 +82,7 @@ class InversePath:
                     payload['active_response'] = state_dict(response)
                 save(self.out / 'active_training.pt', payload)
             if stop:
-                raise KeyboardInterrupt('Author requested STOP.')
+                raise KeyboardInterrupt('Training interrupted.')
         return callback
 
     def _register_initial(self):

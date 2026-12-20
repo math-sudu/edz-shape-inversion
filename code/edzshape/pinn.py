@@ -4,7 +4,7 @@ import numpy as np
 import torch
 from torch import nn
 from .forward import GeometryDomainError
-from .mapping import FrozenMap
+from .mapping import FrozenMap, omega, omega_prime, omega_second
 DTYPE = torch.float64
 
 def tensor(value, device='cpu'):
@@ -131,6 +131,33 @@ class MixedField(nn.Module):
         factor_dr = torch.cat((torch.ones_like(rho).expand(-1, 2), (2 * rho).expand(-1, 3)), dim=1)
         return (value * factors, dr * factors + value * factor_dr, dt * factors)
 
+def mixed_residuals(field, geometry, points, nu):
+    points = points.detach()
+    if isinstance(field, MixedField):
+        values, dr, dt = field.values_and_partials(points)
+    else:
+        points.requires_grad_(True)
+        values = field(points)
+        gradients = [torch.autograd.grad(values[:, component].sum(), points, create_graph=True)[0] for component in range(5)]
+        dr = torch.stack([g[:, 0] for g in gradients], dim=1)
+        dt = torch.stack([g[:, 1] for g in gradients], dim=1)
+    zr, zt, det, _ = geometry.differential(points)
+    dx, dy = ([], [])
+    for component in range(5):
+        dx.append((zt.imag * dr[:, component] - zr.imag * dt[:, component]) / det)
+        dy.append((-zt.real * dr[:, component] + zr.real * dt[:, component]) / det)
+    rho = points[:, 0]
+    divergence = dx[0] + dy[1]
+    lame = nu / (1 - 2 * nu)
+    residuals = torch.stack(((dx[2] + dy[4]) / rho ** 3, (dx[4] + dy[3]) / rho ** 3, (values[:, 2] + dx[0] + lame * divergence) / rho ** 2, (values[:, 3] + dy[1] + lame * divergence) / rho ** 2, (values[:, 4] + 0.5 * (dy[0] + dx[1])) / rho ** 2), dim=1)
+    return residuals
+
+def wall_residuals(field, geometry, points, k0):
+    values = field(points)
+    _, _, _, normal = geometry.differential(points)
+    nx, ny = (normal.real, normal.imag)
+    return torch.stack((values[:, 2] * nx + values[:, 4] * ny + k0 * nx, values[:, 4] * nx + values[:, 3] * ny + ny), dim=1)
+
 def collocation(n_interior, n_wall, seed, device='cpu', rho_min=0.001):
     draw = torch.quasirandom.SobolEngine(2, scramble=True, seed=seed).draw(n_interior).to(dtype=DTYPE, device=device)
     points = torch.stack((rho_min + (1 - rho_min) * draw[:, 0], 2 * math.pi * draw[:, 1]), dim=1)
@@ -138,3 +165,22 @@ def collocation(n_interior, n_wall, seed, device='cpu', rho_min=0.001):
     theta = 2 * math.pi * (torch.arange(n_wall, dtype=DTYPE, device=device) + offset) / n_wall
     wall = torch.stack((torch.ones_like(theta), theta), dim=1)
     return (points, wall)
+
+def reference_fields(fwd, delta, points, k0, nu):
+    rho, theta = np.asarray(points).T
+    zeta = np.exp(1j * theta) / rho
+    fmap = fwd.map
+    radius, c = (fmap.R_of(delta), fmap.c_of(delta))
+    ca, cb = fwd.solve_coeffs(radius, c, k0)
+    minus_u = np.column_stack(fwd.disp_at(radius, c, ca, cb, zeta, 1.0, nu))
+    n = np.arange(1, len(ca) + 1)
+    phi1 = (-n * ca * zeta[:, None] ** (-n - 1)).sum(axis=1)
+    phi2 = (n * (n + 1) * ca * zeta[:, None] ** (-n - 2)).sum(axis=1)
+    psi1 = (-n * cb * zeta[:, None] ** (-n - 1)).sum(axis=1)
+    wp = omega_prime(zeta, radius, c)
+    wpp = omega_second(zeta, radius, c)
+    p1 = phi1 / wp
+    p2 = phi2 / wp ** 2 - phi1 * wpp / wp ** 3
+    h = np.conj(omega(zeta, radius, c)) * p2 + psi1 / wp
+    stress = np.column_stack((-2 * p1.real + h.real, -2 * p1.real - h.real, -h.imag))
+    return np.column_stack((-minus_u / fmap.R_base, stress))

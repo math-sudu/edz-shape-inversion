@@ -5,7 +5,6 @@ DELTA0 = 0.05
 DLNR_LO = -0.2
 DLNR_HI = 1.05
 N_DOF = 7
-RUNG_DOFS = {'L1': 3, 'L2': 6, 'L3': 7}
 
 def omega(zeta: np.ndarray, R: float, c: np.ndarray) -> np.ndarray:
     zeta = np.asarray(zeta, dtype=complex)
@@ -52,10 +51,6 @@ class FrozenMap:
     n_collocation: int
 
     @property
-    def y_heights(self) -> np.ndarray:
-        return np.array([self.H - d for d in self.chord_depths_m], float)
-
-    @property
     def univalence_head_budget(self) -> float:
         tail = sum((k * abs(self.c_base[k]) for k in range(4, len(self.c_base))))
         return float(1.0 - DELTA0 - tail)
@@ -93,39 +88,7 @@ class FrozenMap:
         in_box = DLNR_LO - tol <= d[6] <= DLNR_HI + tol
         return bool(in_box and self.univalence_head(d) <= self.univalence_head_budget + tol)
 
-    def project_feasible(self, delta: np.ndarray) -> np.ndarray:
-        n_in = np.asarray(delta).shape[0]
-        d = self.pad(delta).copy()
-        d[6] = float(np.clip(d[6], DLNR_LO, DLNR_HI))
-        if self.univalence_head(d) > self.univalence_head_budget:
-            base = d.copy()
-            lo, hi = (0.0, 1.0)
-            for _ in range(60):
-                mid = 0.5 * (lo + hi)
-                trial = base.copy()
-                trial[:6] = base[:6] * mid
-                if self.univalence_head(trial) > self.univalence_head_budget:
-                    hi = mid
-                else:
-                    lo = mid
-            d[:6] = base[:6] * lo
-        return d[:n_in] if n_in < N_DOF else d
-
     def boundary_curve(self, delta: np.ndarray, n_scan: int=2048) -> np.ndarray:
         th = np.arange(n_scan) * (2.0 * np.pi / n_scan)
         zeta = np.exp(1j * th)
         return omega(zeta, self.R_of(delta), self.c_of(delta))
-
-    def boundary_dev_mm(self, delta_a: np.ndarray, delta_b: np.ndarray, n_scan: int=2048) -> float:
-        za = self.boundary_curve(delta_a, n_scan)
-        zb = self.boundary_curve(delta_b, n_scan)
-        return float(np.abs(za - zb).max()) * 1000.0
-
-    def hausdorff_to_curve_mm(self, delta: np.ndarray, curve: np.ndarray) -> float:
-        za = self.boundary_curve(delta, len(curve))
-        dx = za.real[:, None] - np.asarray(curve).real[None, :]
-        dy = za.imag[:, None] - np.asarray(curve).imag[None, :]
-        d = np.sqrt(dx * dx + dy * dy)
-        h1 = d.min(axis=1).max()
-        h2 = d.min(axis=0).max()
-        return float(max(h1, h2)) * 1000.0

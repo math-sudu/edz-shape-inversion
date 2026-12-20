@@ -26,5 +26,5 @@ def minimize_trajectory(objective, initial, options, accepted):
         status = dict(optimizer_success=bool(result.success), optimizer_status=int(result.status), optimizer_message=str(result.message), numerical_failure=False, interrupted=False)
     except (FloatingPointError, KeyboardInterrupt) as error:
         status = dict(optimizer_success=False, optimizer_status=type(error).__name__, optimizer_message=str(error), numerical_failure=isinstance(error, FloatingPointError), interrupted=isinstance(error, KeyboardInterrupt))
-    status.update(calls=calls, accepted_iterations=iterations, seconds=time.perf_counter() - start, count_or_time_limit_reached=False, budget_exhausted=False)
+    status.update(calls=calls, accepted_iterations=iterations, seconds=time.perf_counter() - start)
     return (vector, status)

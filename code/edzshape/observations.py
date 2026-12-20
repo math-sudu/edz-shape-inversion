@@ -1,13 +1,13 @@
 import numpy as np
-from .pinn_m3 import operator_arrays
+from .instruments import operator_arrays
 S_STAR_BOX = (0.000436, 0.0625)
 
 def validate_data_only(payload):
     expected = {'schema_version', 'domain', 'pool', 'indices', 'observations_mm', 'covariance_mm2', 'noise'}
-    if set(payload) != expected or payload['schema_version'] != 'm3_fixed_channels_v1':
-        raise ValueError('M3 observation files permit only declared data fields, never true geometry or fields.')
+    if set(payload) != expected or payload['schema_version'] != 'fixed_channels_v1':
+        raise ValueError('Fixed-channel observation files permit only declared data fields, never true geometry or fields.')
     if payload['domain'] != {'coordinate_bounds': [0.02] * 6 + [0.008], 's_star_bounds': list(S_STAR_BOX)}:
-        raise ValueError('The M3 observation domain differs from the inherited prior.')
+        raise ValueError('The fixed-channel observation domain differs from the specified bounds.')
     pool = payload['pool']
     points, weights = operator_arrays(pool)
     indices = np.asarray(payload['indices'], dtype=int)
