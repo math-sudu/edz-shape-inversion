@@ -1,0 +1,106 @@
+{
+  "order": 16,
+  "L0_m": 5.127958022064481,
+  "simple": true,
+  "width_m": 9.458873347584365,
+  "crown_y_m": 10.642852651906118,
+  "invert_y_m": 7.462009373375351e-15,
+  "area_m2": 82.01565066752875,
+  "perimeter_m": 32.323499390824914,
+  "min_map_derivative_m": 4.461504024953259,
+  "coefficient_sum": 0.2518917681725374,
+  "box_max_sum": 0.39514179800371724,
+  "feasible": true,
+  "fit_max_dist_m": 0.0018729266408005123,
+  "fit_rms_m": 0.0007372552510427226,
+  "max_map_to_arc_m": 0.001873110903561681,
+  "specification": {
+    "geometry_id": "shaft_II_outer",
+    "boundary_role": "initial_support_outer",
+    "frame": "Metres, x right, y up. Origin at the outer design invert on the symmetry axis.",
+    "drawing": {
+      "intrados_radii_m": [
+        3.65,
+        6.93,
+        2.3,
+        6.48
+      ],
+      "half_crown_angle_deg": 60,
+      "side_angle_dms": [
+        48,
+        35,
+        7
+      ],
+      "foot_angle_dms": [
+        49,
+        40,
+        29
+      ],
+      "invert_angle_dms": [
+        43,
+        28,
+        49
+      ],
+      "lining_offset_m": 0.35,
+      "initial_support_m": 0.29,
+      "wall_axis_above_floor_m": 2.21,
+      "tangent_start_below_axis_m": 0.65,
+      "seat_below_axis_m": 3.01,
+      "labelled_height_m": 10.6,
+      "template_support_m": 0.27
+    },
+    "profile_samples": 4096,
+    "coordinate_increments": [
+      0.02,
+      0.02,
+      0.02,
+      0.02,
+      0.02,
+      0.02,
+      0.008
+    ],
+    "chord_depths_below_inner_crown_m": [
+      2.5,
+      6.0,
+      9.5
+    ]
+  },
+  "c_real": [
+    0.0,
+    -0.0588755071141117,
+    -0.0,
+    -0.022535110468930357,
+    0.0,
+    0.0005733860109309149,
+    0.0,
+    0.0020456473330705692,
+    0.0,
+    2.6495167025321043e-05,
+    0.0,
+    0.00010403871633181385,
+    -0.0,
+    -5.136028885962106e-05,
+    -0.0,
+    -0.00021342459061102169,
+    0.0
+  ],
+  "c_imag": [
+    1.0037348140583406,
+    0.0,
+    -0.0325712786975795,
+    0.0,
+    0.0032913706891073776,
+    0.0,
+    0.0017249909132226325,
+    0.0,
+    4.694836685711727e-05,
+    0.0,
+    0.0003268770698758155,
+    0.0,
+    -0.00032733590583415643,
+    0.0,
+    -0.00033235476854479257,
+    0.0,
+    0.00013057452338071748
+  ]
+}
